@@ -1,29 +1,120 @@
 <!doctype html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#132d24"><meta name="apple-mobile-web-app-capable" content="yes"><title>Nexo · Mapa societario</title><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css?v=3"></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#132d24">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Nexo · Mapa societario</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="v2.css?v=9">
+</head>
 <body>
-<header><div><span class="brand">NEXO</span><span class="tag">inteligencia societaria</span></div><div class="legend"><i class="holding"></i>Matriz <i class="company"></i>Empresa <i class="aie"></i>AIE <i class="unknown"></i>Sin clasificar</div></header>
+<header>
+  <div><span class="brand">NEXO</span><span class="tag">inteligencia societaria</span></div>
+  <div class="legend"><i class="holding"></i>Matriz <i class="company"></i>Empresa <i class="aie"></i>AIE <i class="unknown"></i>Sin clasificar</div>
+</header>
 <main>
   <aside class="sidebar">
-    <h1>Mapa de relaciones</h1><p class="muted">Explora vínculos, revisa indicios y documenta cada conclusión.</p>
+    <h1>Mapa de relaciones</h1>
+    <p class="muted">Descubre grupos, registra experiencia comercial y documenta cada conclusión.</p>
     <label class="search"><span>⌕</span><input id="search" placeholder="Buscar empresa, CIF o dirección"></label>
     <div id="stats" class="stats"></div>
-    <div class="filters"><button data-filter="all" class="active">Todas</button><button data-filter="sugerida">Por revisar</button><button data-filter="confirmada">Confirmadas</button></div>
     <div id="companyList" class="company-list"></div>
-    <button id="addCompany" class="primary">＋ Añadir sociedad</button><div class="data-actions"><button id="exportData">Exportar copia</button><label>Importar archivo<input id="importData" type="file" accept=".xlsx,.xls,.csv,.tsv,.json,application/json,text/csv"></label></div><small class="local-note">🔒 Datos guardados solo en este dispositivo</small>
+    <div id="listLimit" class="list-limit"></div>
+    <button id="addCompany" class="primary">＋ Añadir empresa</button>
+    <div class="data-actions">
+      <button id="exportData">Exportar copia</button>
+      <label>Importar Excel<input id="importData" type="file" accept=".xlsx,.xls,.csv,.tsv,.json,application/json,text/csv"></label>
+    </div>
+    <small class="local-note">🔒 Datos guardados solo en este dispositivo</small>
   </aside>
   <section class="workspace">
-    <div class="toolbar"><div><strong id="viewTitle">Red completa</strong><small id="viewSubtitle">Relaciones sugeridas y verificadas</small></div><div><button id="fit">Centrar</button><button id="onlyStrong">Solo ≥ 60</button></div></div>
+    <div class="toolbar">
+      <div><strong id="viewTitle">Red completa</strong><small id="viewSubtitle">Selecciona dos empresas para relacionarlas</small></div>
+      <div>
+        <button id="createRelation" disabled>＋ Relación</button>
+        <button id="createGroup" disabled>Crear grupo</button>
+        <button id="resetLayout">Restablecer posiciones</button>
+      </div>
+    </div>
     <canvas id="graph"></canvas>
-    <div class="scale"><span class="solid"></span> confirmada <span class="dash"></span> sugerida <span class="dots"></span> domicilio/teléfono</div>
+    <div class="scale"><span class="solid"></span> confirmada <span class="dash"></span> sugerida <span class="manual"></span> experiencia/manual</div>
   </section>
-  <aside id="detail" class="detail"><div class="empty"><div class="empty-icon">◎</div><h2>Selecciona una sociedad</h2><p>Verás sus datos, relaciones y documentos de respaldo.</p></div></aside>
+  <aside id="detail" class="detail">
+    <div class="empty"><div class="empty-icon">◎</div><h2>Selecciona empresas</h2><p>Puedes elegir varias para compararlas y crear relaciones.</p></div>
+  </aside>
 </main>
+
 <button id="aiToggle" class="ai-toggle" aria-label="Abrir asistente">✦</button>
-<section id="aiPanel" class="ai-panel" aria-label="Asistente de datos"><div class="ai-head"><div><b>Asistente Nexo</b><small id="aiStatus">Sin conectar</small></div><div><button id="aiSettings" aria-label="Configurar">⚙</button><button id="aiClose" aria-label="Cerrar">×</button></div></div><div id="aiMessages" class="ai-messages"><div class="ai-welcome"><span>✦</span><h2>Habla con tu mapa</h2><p>Puedo buscar patrones, explicar relaciones y proponer cambios en los datos.</p><button id="aiConnect" class="primary">Conectar una IA</button></div></div><form id="aiForm" class="ai-form"><textarea id="aiInput" rows="2" placeholder="Pregunta sobre tus empresas…" disabled></textarea><button aria-label="Enviar" disabled>↑</button></form></section>
-<dialog id="companyDialog"><form id="companyForm" method="dialog"><h2>Nueva sociedad</h2><label>Razón social<input name="legal_name" required></label><div class="grid"><label>CIF/NIF<input name="tax_id"></label><label>Tipo<select name="kind"><option value="empresa">Empresa</option><option value="aie">AIE</option><option value="holding">Matriz / holding</option></select></label></div><label>Domicilio fiscal<input name="address"></label><div class="grid"><label>Población<input name="city"></label><label>Provincia<input name="province"></label></div><div class="actions"><button value="cancel">Cancelar</button><button class="primary" value="default">Guardar y analizar</button></div></form></dialog>
-<dialog id="evidenceDialog"><form id="evidenceForm" method="dialog"><h2>Añadir evidencia</h2><input name="relation_id" type="hidden"><div class="grid"><label>Fuente<select name="source_type"><option>BORME</option><option>Registro Mercantil</option><option>Cuentas anuales</option><option>Web corporativa</option><option>Otra</option></select></label><label>Fuerza<select name="weight"><option value="70">Propiedad/participación (70)</option><option value="55">Administrador común (55)</option><option value="45">Miembro de AIE (45)</option><option value="25">Domicilio coincidente (25)</option><option value="15">Indicio operativo (15)</option></select></label></div><label>Título del documento<input name="title" required></label><label>URL de la fuente<input name="source_url" type="url"></label><label>Extracto / explicación<textarea name="excerpt" rows="4"></textarea></label><label class="check"><input name="official" type="checkbox"> Fuente oficial</label><div class="actions"><button value="cancel">Cancelar</button><button class="primary" value="default">Guardar evidencia</button></div></form></dialog>
-<dialog id="aiDialog"><form id="aiConfigForm" method="dialog"><h2>Conectar una IA</h2><p class="muted">Usa una clave API personal o un endpoint compatible. La clave se conserva únicamente hasta cerrar esta pestaña.</p><label>Proveedor<select name="provider" id="aiProvider"><option value="openai">OpenAI</option><option value="anthropic">Claude / Anthropic</option><option value="compatible">Copilot u otro endpoint compatible</option></select></label><label>Modelo<input name="model" required placeholder="Modelo disponible en tu cuenta"></label><label id="baseUrlLabel">Endpoint<input name="base_url" type="url" placeholder="Se completa automáticamente"></label><label>Clave API<input name="api_key" type="password" required autocomplete="off" placeholder="No se guarda en GitHub ni en las copias"></label><div class="privacy-note">Al enviar un mensaje, la pregunta y los datos necesarios del mapa se transmitirán al proveedor seleccionado según sus condiciones y política de privacidad.</div><div class="actions"><button value="cancel">Cancelar</button><button class="primary" value="default">Guardar y probar</button></div></form></dialog>
-<dialog id="importDialog" class="import-dialog"><form id="importForm" method="dialog"><h2>Importación masiva</h2><p id="importSummary" class="muted"></p><div id="importPreview" class="import-preview"></div><div class="warning">Los duplicados por CIF —o por nombre y domicilio cuando no exista CIF— se omitirán. Las relaciones detectadas se crearán como sugerencias pendientes de revisión.</div><div class="actions"><button value="cancel">Cancelar</button><button id="confirmImport" class="primary" value="default">Importar sociedades</button></div></form></dialog>
-<script src="xlsx.full.min.js"></script><script src="app.js?v=4"></script>
-</body></html>
+<section id="aiPanel" class="ai-panel" aria-label="Asistente de datos">
+  <div class="ai-head"><div><b>Asistente Nexo</b><small id="aiStatus">Sin conectar</small></div><div><button id="aiSettings" aria-label="Configurar">⚙</button><button id="aiClose" aria-label="Cerrar">×</button></div></div>
+  <div id="aiMessages" class="ai-messages"><div class="ai-welcome"><span>✦</span><h2>Habla con tu mapa</h2><p>Puedo buscar patrones, explicar relaciones y proponer cambios.</p><button id="aiConnect" class="primary">Conectar una IA</button></div></div>
+  <form id="aiForm" class="ai-form"><textarea id="aiInput" rows="2" placeholder="Pregunta sobre tus empresas…" disabled></textarea><button aria-label="Enviar" disabled>↑</button></form>
+</section>
+
+<dialog id="welcomeDialog" class="welcome-dialog">
+  <div class="welcome-content">
+    <span class="welcome-mark">N</span>
+    <h2>Empieza tu mapa</h2>
+    <p>Nexo se inicia sin datos. Importa tu Excel o añade la primera empresa manualmente. Todo quedará guardado únicamente en este dispositivo.</p>
+    <div class="welcome-actions">
+      <label class="primary file-button">Importar Excel<input id="welcomeImport" type="file" accept=".xlsx,.xls,.csv,.tsv"></label>
+      <button id="welcomeManual">Añadir manualmente</button>
+    </div>
+    <small>Columnas esperadas: Código, Nombre, Domicilio, Población, Provincia, País, CIF, Teléfono, Teléfono 2, Tel. móvil, Fax y Nombre Comercial.</small>
+  </div>
+</dialog>
+
+<dialog id="companyDialog">
+  <form id="companyForm" method="dialog">
+    <h2>Nueva empresa</h2>
+    <label>Nombre fiscal<input name="legal_name" required></label>
+    <div class="grid"><label>CIF, DNI, VAT o pasaporte<input name="tax_id" required></label><label>Tipo<select name="kind"><option value="empresa">Empresa</option><option value="aie">AIE</option><option value="holding">Matriz / holding</option></select></label></div>
+    <label>Dirección fiscal<input name="address" required></label>
+    <div class="grid"><label>Población<input name="city"></label><label>Provincia<input name="province"></label></div>
+    <div class="grid"><label>País<input name="country" value="España"></label><label>Teléfono<input name="phone"></label></div>
+    <label>Nombre comercial<input name="trade_name"></label>
+    <div class="actions"><button value="cancel">Cancelar</button><button class="primary" value="default">Guardar y analizar</button></div>
+  </form>
+</dialog>
+
+<dialog id="relationDialog">
+  <form id="relationForm" method="dialog">
+    <h2>Crear relación manual</h2>
+    <p id="relationBetween" class="muted"></p>
+    <label>Razón breve<input name="rationale" required placeholder="Describe por qué están relacionadas"></label>
+    <label>Persona que la registra<input name="author" required placeholder="Nombre o iniciales"></label>
+    <div class="grid"><label>Fecha (opcional)<input name="date" type="date"></label><label>Estado<select name="status"><option value="confirmada">Confirmada</option><option value="sugerida">Sugerida / pendiente</option></select></label></div>
+    <fieldset>
+      <legend>Motivos y puntuación (máximo 33 por motivo)</legend>
+      <div id="reasonRows"></div>
+      <button id="addReason" type="button">＋ Añadir motivo</button>
+    </fieldset>
+    <label>Comentarios (opcional)<textarea name="comments" rows="3"></textarea></label>
+    <label>Documentos o enlaces (opcional)<textarea name="links" rows="2" placeholder="Un enlace por línea"></textarea></label>
+    <div class="score-total">Puntuación total: <strong id="manualScore">0</strong> puntos</div>
+    <div class="actions"><button value="cancel">Cancelar</button><button class="primary" value="default">Crear relación</button></div>
+  </form>
+</dialog>
+
+<dialog id="groupDialog">
+  <form id="groupForm" method="dialog"><h2>Crear grupo manual</h2><p id="groupSelection" class="muted"></p><label>Nombre del grupo<input name="name" required></label><div class="actions"><button value="cancel">Cancelar</button><button class="primary" value="default">Crear grupo</button></div></form>
+</dialog>
+
+<dialog id="evidenceDialog">
+  <form id="evidenceForm" method="dialog"><h2>Añadir evidencia</h2><input name="relation_id" type="hidden"><div class="grid"><label>Fuente<select name="source_type"><option>BORME</option><option>Registro Mercantil</option><option>Cuentas anuales</option><option>Web corporativa</option><option>Otra</option></select></label><label>Puntos<select name="weight"><option value="33">Muy fuerte (33)</option><option value="25">Fuerte (25)</option><option value="15">Medio (15)</option><option value="10">Indicio (10)</option><option value="5">Débil (5)</option></select></label></div><label>Título del documento<input name="title" required></label><label>URL de la fuente<input name="source_url" type="url"></label><label>Extracto / explicación<textarea name="excerpt" rows="4"></textarea></label><label class="check"><input name="official" type="checkbox"> Fuente oficial</label><div class="actions"><button value="cancel">Cancelar</button><button class="primary" value="default">Guardar evidencia</button></div></form>
+</dialog>
+
+<dialog id="aiDialog">
+  <form id="aiConfigForm" method="dialog"><h2>Conectar una IA</h2><p class="muted">Usa una clave API personal o un endpoint compatible. La clave se conserva únicamente hasta cerrar esta pestaña.</p><label>Proveedor<select name="provider" id="aiProvider"><option value="openai">OpenAI</option><option value="anthropic">Claude / Anthropic</option><option value="compatible">Gemini, Ollama u otro compatible</option></select></label><label>Modelo<input name="model" required placeholder="Modelo disponible en tu cuenta"></label><label>Endpoint<input name="base_url" type="url" placeholder="Se completa automáticamente"></label><label>Clave API<input name="api_key" type="password" required autocomplete="off" placeholder="No se guarda en GitHub ni en las copias"></label><div class="privacy-note">Al enviar un mensaje, la pregunta y los datos necesarios se transmitirán al proveedor seleccionado según sus condiciones. Con Ollama local, los datos permanecen en el ordenador.</div><div class="actions"><button value="cancel">Cancelar</button><button class="primary" value="default">Guardar conexión</button></div></form>
+</dialog>
+
+<dialog id="importDialog" class="import-dialog">
+  <form id="importForm" method="dialog"><h2>Importación masiva</h2><p id="importSummary" class="muted"></p><div id="importPreview" class="import-preview"></div><div id="duplicateHelp" class="warning"></div><div class="actions"><button value="cancel">Cancelar</button><button id="confirmImport" class="primary" value="default">Importar empresas</button></div></form>
+</dialog>
+
+<script src="xlsx.full.min.js"></script><script src="app.js?v=9"></script>
+</body>
+</html>
