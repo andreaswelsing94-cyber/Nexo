@@ -25,6 +25,13 @@ No necesita instalar paquetes. La primera ejecución importa `seed_companies.jso
 - PWA instalable y uso sin conexión.
 - Asistente configurable con OpenAI, Claude/Anthropic o un endpoint compatible.
 - Chat con el mapa completo y propuestas de cambios que requieren confirmación humana.
+- Importación masiva de Excel (`.xlsx`/`.xls`), CSV, TSV y JSON con vista previa y deduplicación.
+
+## Importación masiva
+
+Pulsa **Importar archivo** y selecciona un Excel, CSV, TSV o JSON. Nexo reconoce automáticamente columnas habituales como `Nombre`, `CIF`, `Domicilio`, `Población`, `Provincia`, `País`, `Teléfono` y `Nombre Comercial`. Antes de guardar muestra las filas nuevas y duplicadas. Los duplicados se detectan por CIF o, si no existe, por nombre y domicilio normalizados.
+
+La misma opción restaura una copia JSON completa exportada anteriormente. El procesamiento se realiza dentro del navegador; el archivo no se sube a ningún servidor.
 
 ## Asistente de IA
 
